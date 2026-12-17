@@ -2302,9 +2302,14 @@ class BaseGnuCashBook(CurrencyMixin, QueryMixin):
         for attempt in range(max_retries):
             try:
                 start_time = time.time()
+                open_kwargs = self.source_open_kwargs()
+                if readonly:
+                    # Allow read-only access while GnuCash desktop holds
+                    # the book lock. Writes still require the lock.
+                    open_kwargs["open_if_lock"] = True
                 book = piecash.open_book(
                     readonly=readonly, do_backup=False,
-                    **self.source_open_kwargs()
+                    **open_kwargs
                 )
                 open_elapsed = (time.time() - start_time) * 1000
                 debug_logger.debug(
