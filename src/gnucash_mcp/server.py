@@ -2376,6 +2376,10 @@ def main() -> None:
         debug_log(f"Modules: {modules_display}")
         debug_log(f"Tools loaded: {tool_count}")
 
+    if os.environ.get("GNUCASH_MCP_TRANSPORT") == "streamable-http":
+        from gnucash_mcp.http import serve
+        serve(mcp)
+        return
     mcp.run()
 
 
